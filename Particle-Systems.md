@@ -151,12 +151,135 @@ List of emitter attributes:
 | emission_rate | optional | parameter | The rate in objects/second at which to create new emitted objects. The default value is 10. The number of created objects is capped by the value of the parent technique. |
 | force_emission | optional | boolean | If set to true forces all the particles to be created at once. |
 | time_to_live | optional | parameter | The time, in seconds, which the emitted objects should live for. The default is 10s. |
-| velocity | optional | list of three elements | The initial rate at which emitted objects move. The default value is 10. |
-| position | optional | list of three elements | The initial position at which emitted objects start, relative to the emitter. The default value is 0,0,0. |
-| orientation | optional | list of four elements (x,y,z,w) | A quaternion representing the initial orientation of the emitted object. The default value is [0,0,0,1] |
-| orientation_start, orientation_end | optional | lists of four elements (x,y,z,w) | If both these attributes are present then the initial orientation of the emitted object is obtained by spherical linear interpolation (slerp) of a random value between the starting and the ending vectors. |
+| velocity | optional | list of three floats | The initial rate at which emitted objects move. The default value is 10. |
+| direction | optional | list of three floats | The initial direction in which the particle travels. The default value is to move in the positive Y direction (0,1,0). |
+| position | optional | list of three floats | The initial position at which emitted objects start, relative to the emitter. The default value is 0,0,0. |
+| orientation | optional | list of four elements (w,x,y,z) | A quaternion representing the initial orientation of the emitted object. The default value is [1,0,0,0] |
+| orientation_start, orientation_end | optional | lists of four elements (w,x,y,z) | If both these attributes are present then the initial orientation of the emitted object is obtained by spherical linear interpolation (slerp) of a random value between the starting and the ending vectors. |
 | color/colour | optional | Color | The starting color of the emitted object. |
 | start_colour_range, end_colour_range | optional | Color | If both these attributes are present then the initial color is randomly chosen by seperately choosing a value between each of the separate color values. i.e. if start_color_range=[0.5, 0.0, 0.0, 1.0] and end_color_range=[1.0, 0.0, 0.0, 1.0] then the red component is randomly chosen between values 0.5 and 1.0. Future idea: These would be more useful in HSV format. |
 | particle_width | optional | parameter | The initial width of the emitted particle. |
 | particle_height | optional | parameter | The initial height of the emitted particle. |
 | particle_depth | optional | parameter | The initial depth of the emitted particle. |
+| emits_type | optional | string | The kind of object emitted by this emitter. Values are 'visual_particle', 'affector_particle' and 'system_particle'. The default value is 'visual_particle' |
+| emits_name | optional | string | If we are emitting a particle system, emitter or affector then this specifies the name of the item which is emitted. This is not used for visual particles. |
+| angle | optional | parameter | The initial angle at which emitted objects move, in the initial direction. Default is 20.0 |
+| mass | optional | parameter | Arbitrary initial mass of the particle. Default value is 1.0 |
+| duration | optional | parameter | Default duration of the emitter, in seconds. |
+| repeat_delay | optional | parameter | Delay in seconds before the emitter starts again. |
+
+Line emitter specific attributes. Particles positions are chosen randomly along the line.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| max_deviation | optional | float | tbd |
+| min_increment | optional | float | tbd |
+| max_increment | optional | float | tbd |
+
+Circle emitter specific attributes. Circle positions are chosen around the circle specified.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| circle_radius | required | parameter | The radius of the circle that particles are emitted from. |
+| circle_step | optional | float | Emitted objects are, by default, emitted in increments of circle_step around the radius of the circle. The default value is 0.1. |
+| circle_angle | optional | float | An initial phase angle for choosing the initial position of particles. The default value is 0. |
+| emit_random | optional | boolean | If this attribute is set to true objects will be emitted at random positions around the radius of the circle. If set false particles are emitted in a step fashion. The default value is true. |
+
+Box emitter specific attributes. Emitted object positions are chosen within the given box.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| box_width | optional | float  | The width of the box. Default value is 100.0. |
+| box_height | optional | float  | The height of the box. Default value is 100.0. |
+| box_depth | optional | float  | The depth of the box. Default value is 100.0. |
+
+Sphere surface specific attributes. Emitted object positions are randomly chosen on the surface of the given sphere.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| radius    | optional | float  | The radius of the sphere. Default value is 1.0. |
+
+
+## Affectors
+After a particle has been emitted it generally carries on in the direction which was initially specified. No other parameters change over time. This is where affectors come in. They're able to alter the current attributes of any emitted object generally in a manner that varies with time.
+
+List of affector attributes
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| type      | required | string | The type of the affector. Current accepted values are 'color', 'jet', 'vortex', 'gravity', 'scale', 'particle_follower', 'align', 'randomizer', 'sine_force', 'path_follower', 'black_hole' and 'flock_centering'. |
+| enabled   | optional | boolean | Enable/disable control for this affector. The default state is enabled. |
+| mass_affector | optional | float | The mass value of the affector, used by some affectors. |
+| position | optional | list of 3 floats | Relative position of the affector. |
+| exclude_emitters | optional | string or list of strings | A list of emitters or single emitted that this affector will not apply to objects generated from. |
+
+### Time Color Affector
+The time color affector effects the color of the emitted object over time, as given by the following attributes.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| colour_operation | optional | string | Valid values are 'multiply' and 'set'. For a 'set' operation the color value is unconditionally applied at the given times. For the 'multiply' operation the initial color is multipled by the given color at the appropriate time. The default value is 'set'. |
+| time_color | required | list of time/color values | Each element of the list must be a map consisting of 'time' and 'color' attributes. e.g. `time_color:[{time:0,color:[1,0,0,1]},{time:0.5,color:[0,1,0,1]},{time:1.0,color:[0,1,0,0]}]`. The time elements specify a value in the range 0 to 1. 0 being the initial time of particle creation, 1 being the end duration of the particle. |
+
+### Jet Affector
+The jet affector changes particle acceleration.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| acceleration | optional | parameter | The new acceleration to apply to the particle. The default value is 1.0 |
+
+### Scale Affector
+Applies scaling to the emitted object dimensions.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| scale_x   | optional | parameter | The new X scale to apply to the particle dimensions. |
+| scale_y   | optional | parameter | The new Y scale to apply to the particle dimensions. |
+| scale_z   | optional | parameter | The new Z scale to apply to the particle dimensions. |
+| scale_xyz | optional | parameter | The new X/Y/Z scales to apply. In this case the scales are the same. |
+| since_system_start | optional | boolean | If this value is true then the value of the scale is computed based on the start time of the system rather than the emitted object lifetime. The default value is false. |
+
+### Vortex Affector
+Applies a rotation effect to the emitted object, the rotation is relative to the objects initial position.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| rotation_speed | optional | parameter | The speed of rotation to apply. The default value is 1.0. |
+| rotation_axis | optional | quaternion (w,x,y,z) | The axis around which rotation occurs. This parameter is specified by a quaternion. The default value is (1,0,0,0). |
+
+### Gravity Affector
+Applies a gravity effect to the emitted objects. Takes into account the emitted object mass and the affector mass. Applies a standard gravitational formula `gravity * m1 * m2 / sqr(r)`, where m1 and m2 are the mass of the emitted object and the affector. r is the distance between the object and the affector and gravity is the supplied value.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| gravity   | optional | parameter | The gravitational value to apply. |
+
+### Particle Follower Affector
+Attempts to keep the next particle within the distance limits given.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| min_distance | optional | float | The minimum distance limit for following particles. The default value is 1.0. |
+| max_distance | optional | float | The maximum distance limit for following particles. The default value is the maximum float value. |
+
+### Align Affector
+Aligns the current object with the previous particles orientation.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| resize    | optional | boolean | If set to true it resizes the dimensions of the current object based on the normalized distance to the previous object. |
+
+### Flock Centering Affector
+Calculates an average based on all currently emitted objects positions and adjust the direction of each individual object based on distance from the average. There are no additional attributes for this affector.
+
+### Black Hole Affector
+Calculates the normalized length between the affector position and emitted object position. If the length is greater than the velocity the particle is destroyed. If the particle isn't destroyed the particle position is adjusted by the current velocity in the affector divided by the normalized length.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| velocity  | optional | float | The initial velocity to apply to emitted objects. |
+| acceleration | optional | float | The acceleration value is added to the velocity at each time step. |
+
+### Randomiser Affector
+### Path Follower Affector
+### Sine Force Affector
