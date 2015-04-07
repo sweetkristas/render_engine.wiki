@@ -281,5 +281,28 @@ Calculates the normalized length between the affector position and emitted objec
 | acceleration | optional | float | The acceleration value is added to the velocity at each time step. |
 
 ### Randomiser Affector
-### Path Follower Affector
+An affector that can effect either position or direction of emitted objects, in a random fashion.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| time_step | optional | float | This is the number of seconds that must pass between updates. The default value is 0. |
+| use_direction | optional | bool | If this is set to true a new random direction for the particle within the given bounds is chosen. If this is set to false a new position for the particle is chosen. |
+| max_deviation_x | optional | float | The maximum deviation from the current x value (either position or direction). The value is chosen in either a positive max_deviation_x or negative max_deviation_x. Default value is 0. |
+| max_deviation_y | optional | float | The maximum deviation from the current y value (either position or direction). The value is chosen in either a positive max_deviation_y or negative max_deviation_y. Default value is 0. |
+| max_deviation_z | optional | float | The maximum deviation from the current z value (either position or direction). The value is chosen in either a positive max_deviation_z or negative max_deviation_z. Default value is 0. |
+
 ### Sine Force Affector
+Applies a force to the particle, the force varying in as a sinusoid.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| min_frequency/max_frequency | optional | float/float | If both these values are equal this is the frequency value of the sine wave. If these are different then the frequency value is chosen randomly between these two values. |
+| force_application | optional | string | Can be a string value of 'average' or 'add'. In add mode the force is added to the direction vector. In average mode the force vector is averaged with the direction, this result is used as a new direction vector. The default applcation is 'add'. |
+| force_vector | optional | vector of 3 floats | This is the force vector to be applied. This is multiplied by the calculated sine value. |
+
+### Path Follower Affector
+This affector modifies the position of emitted objects so that they follow the given path over the lifetime of the object. The path is a set of points to follow, which are interpreted as a [cubic hermite spline](http://en.wikipedia.org/wiki/Cubic_Hermite_spline). Technically it uses a Catmull-Rom approach to interpolation.
+
+| Attribute | Optional | Type   | Description |
+| --------- | -------- | ------ | ----------- |
+| path      | required | list of points | The points are interpreted as a spline, the particle position is set by moving them along the path in a time varying manner. |
