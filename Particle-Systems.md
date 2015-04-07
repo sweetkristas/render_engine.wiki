@@ -1,5 +1,5 @@
 # Introduction
-In order to support nicer graphical effects a new particle system was developed. The code consists of Particle System's, Techniques, Emitters and Affectors. A Particle System is a an entity containing multiple Techniques, Techniques contain Emitters and Affectors. Multiple techniques is intended to provided fall-back in the case that the graphics card can't handle all the features requested by the first techniques. Though this features is still a work in progress.  Emitters emit particles, other emitters, affectors and even new particle systems. Affectors alter parameters of the emitted elements, generally in a time varying manner.
+In order to support nicer graphical effects a new particle system was developed. The code consists of Particle System's, Techniques, Emitters and Affectors. A Particle System is a an entity containing multiple Techniques, Techniques contain Emitters and Affectors. Emitters emit particles, other emitters, affectors and even new particle systems. Affectors alter parameters of the emitted elements, generally in a time varying manner.
 
 ## Parameters
 Many configuration values take configurable parameters, rather than a fixed value though that is naturally possible as well. Parameter types can be fixed, random, curved and oscillate. Curved and oscillate parameters vary with respect to time.
@@ -92,12 +92,12 @@ Particle systems have the following attributes.
 | Attribute | Optional | Type   | Description |
 | --------- | -------- | ------ | ----------- |
 | id/name   | Required | string | This is used to identify the particle system in the parent container. |
-| technique | Required | list or map | This is either a singular technique (in a JSON object) or a list of techniques to use. |
+| technique | Required | list or map | This is either a singular technique or a list of techniques to use. |
 | fast_forward | optional | A map consisting of the attributes 'time' and 'interval'. Both as floating point values. | This specifies how long the particle system should be run for before being displayed. This is useful in cases such as smoke from chimneys or fires which should be running for a bit before being show. i.e. it's unlikely the fire should spontaneously start. The 'time' attribute specifies how long to run for the interval parameter specifies how often the update should run. e.g. `{ time: 5.0, interval: 1.0 }` Run the update for 5 seconds before being show, updating every one second. |
 | scale_time | optional | float | This parameter is applied to the cycle update time before being passed to any child techniques/emitters and affectors. A value of 2.0 will double the rate at which the entire particle system runs. |
 | scale_velocity | optional | float | This parameter is applied to all particle velocities and is a multiplicative effect with the current particle velocity. Can be a negative value to force particles to be travel in the opposite direction. |
 | scale | optional | list of 3 floats or single float value | This is a dimensions scaling value it acts to scale the dimensions of all particles in the system. |
-| active_techniques | optional | string or list of strings | This parameter lists what techniques are considered active. If not given then the first technique is considered active. -- shouldn't be used currently. |
+| active_techniques | optional | string or list of strings | This parameter lists what techniques are considered active. If not given then all techniques are considered active. |
 
 Inherited Attributes
 
