@@ -134,7 +134,7 @@ Inherited attributes:
 | --------- | -------- | ------ | ----------- |
 | texture/image | required | map or string | Describes the texture to be used. e.g. `image: "some_file.png"` The full texture format is described elsewhere. |
 | color | optional | various | A default color value to apply. The format of the color field is described elsewhere. |
-| position/translation | optional | Translation portion of the model matrix applied to all emitted objects of this technique. |
+| position/translation | optional | List of three floats | Translation portion of the model matrix applied to all emitted objects of this technique. |
 | blend | optional | string or list of strings | Blend mode to use for all visual particles emitted under this technique. The most useful blend modes are 'add' and 'alpha_blend'. Full documentation on blend parameters is available elsewhere. |
 | blend_eq/blend_equation | optional | string | The blend equation to use. Valid values are `add`, `reverse_subtract` and `subtract`. |
 | depth_check | optional | boolean | Enables depth checking for all emitted visual objects. |
