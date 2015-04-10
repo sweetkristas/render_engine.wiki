@@ -1,6 +1,114 @@
 # Introduction
 In order to support nicer graphical effects a new particle system was developed. The code consists of Particle System's, Techniques, Emitters and Affectors. A Particle System is a an entity containing multiple Techniques, Techniques contain Emitters and Affectors. Emitters emit particles, other emitters, affectors and even new particle systems. Affectors alter parameters of the emitted elements, generally in a time varying manner.
 
+## Quick Example
+
+The following is a particle system definition.
+
+    {
+    id: 'stars',
+    camera: { name: 'psc_cam', type: 'orthogonal', ortho_window: [0, 800, 0, 600] },
+    scale_velocity: -20,
+    technique: [{
+        position: [400, 300],
+        ignore_global_model: true,
+        visual_particle_quota: 10,
+        texture: { image: 'pu_flare_12_256x256.png', address_mode: 'clamp' },
+        blend: 'add',
+        depth_write: false,
+        depth_check: false,
+        default_particle_width: 50,
+        default_particle_height: 50,
+        emitter: [{
+            type: 'point',
+            emission_rate: 12,
+            duration: 10,
+            time_to_live: 4,
+            velocity: 6,
+            angle: 360,
+        }],
+        affector: [{
+            type: 'color',
+            time_colour: [{time: 0, color: [0.8, 0, 0.6, 1.0]}, {time: 0.8, color: [0.5, 0, 0.2, 0.7]}, {time: 1, color:[0,0,0,0]}],
+        },{
+            type: 'vortex',
+            rotation_axis: [0, 0, 1], 
+            rotation_speed: { type: 'dyn_random', min: 5, max: 10 },
+        }],
+    }],
+    }
+
+Let's take it apart, piece-by-piece.
+
+    id: 'stars',
+
+This just gives the particle system a reference identifier.
+
+    camera: { name: 'psc_cam', type: 'orthogonal', ortho_window: [0, 800, 0, 600] },
+
+This defines a camera (i.e. view and projection matrices) to use. This can be an orthogonal or perspective.
+
+    scale_velocity: -20,
+
+This lines says that every velocity in the particle system should be multiplied by -20.
+
+    technique: [{
+
+This starts the definition of a list of techniques, though in this case there is only one.
+
+    position: [400, 300],
+
+This is the position of the particle system, usually relative to the object to which it is attached. Because the camera is defined to be 800 x 600, this centers technique.
+
+        ignore_global_model: true,
+
+This flag forces the model matrix to ignore any global value set, such as the position of the parent object. This is useful for absolutely positioning objects on the screen, such as in this case.
+
+        visual_particle_quota: 10,
+
+This sets the maximum number of particles within the duration of any child emitters.
+
+        texture: { image: 'pu_flare_12_256x256.png', address_mode: 'clamp' },
+
+This configures what texture to use and the address mode for the texture. This field could just be a string such as `texture:'some_image.png'` if you don't need to set any other texture parameters.
+
+        blend: 'add',
+
+This configures the blend mode to apply to the texture when rendering. Useful values are 'add' and 'alpha_blend' though the complete list of blend modes is quite a bit more comprehensive.
+
+        depth_write: false,
+        depth_check: false,
+
+This configures whether the depth buffer should be written and/or checked. If you don't know what the depth buffer is and whether you have one attached set this to false.
+
+        default_particle_width: 50,
+        default_particle_height: 50,
+
+This configures the default width and height for any emitted particles. This can be overwritten by definitions in the emitter.
+
+        emitter: [{
+            type: 'point',
+            emission_rate: 12,
+            duration: 10,
+            time_to_live: 4,
+            velocity: 6,
+            angle: 360,
+        }],
+
+This configures an emitter for the system. It is a point emitter and emits at a rate of 12 particles per second. The duration of the emitter before it resets is 10 seconds. Particles emitted will live for 4 seconds and have an initial velocity of 6. The angle that the particles are emitted at is anywhere within a 360 degree arc, which basically means any angle.
+
+        affector: [{
+            type: 'color',
+            time_colour: [{time: 0, color: [0.8, 0, 0.6, 1.0]}, {time: 0.8, color: [0.5, 0, 0.2, 0.7]}, {time: 1, color:[0,0,0,0]}],
+        },{
+            type: 'vortex',
+            rotation_axis: [0, 0, 1], 
+            rotation_speed: { type: 'dyn_random', min: 5, max: 10 },
+        }],
+
+This defines two affectors which are applied to each particle in the system in the order listed. The first emitter affects the particle color over time. It starts as a purple color at time 0 (the start of the particle lifetime) and will gradually turn redder and become partially transparent at 0.8 of the particles lifetime. Then it will fade completely away by the end of the particle lifetime.
+The second affector applies a vortex effect where it gives the particle a rotation about the Z-axis, the rotation speed varies randomly between 5 and 10 for each particle.
+
 ## Parameters
 Many configuration values take configurable parameters, rather than a fixed value though that is naturally possible as well. Parameter types can be fixed, random, curved and oscillate. Curved and oscillate parameters vary with respect to time.
 ### Fixed Parameters
