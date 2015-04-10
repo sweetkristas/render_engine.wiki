@@ -353,7 +353,7 @@ Applies a rotation effect to the emitted object, the rotation is relative to the
 | Attribute | Optional | Type   | Description |
 | --------- | -------- | ------ | ----------- |
 | rotation_speed | optional | parameter | The speed of rotation to apply. The default value is 1.0. |
-| rotation_axis | optional | quaternion (w,x,y,z) | The axis around which rotation occurs. This parameter is specified by a quaternion. The default value is (1,0,0,0). |
+| rotation_axis | optional | vector (x,y,z) | The axis around which rotation occurs. This parameter is specified by a simple unit vector. The default value is (0,1,0). |
 
 ### Gravity Affector
 Applies a gravity effect to the emitted objects. Takes into account the emitted object mass and the affector mass. Applies a standard gravitational formula `gravity * m1 * m2 / sqr(r)`, where m1 and m2 are the mass of the emitted object and the affector. r is the distance between the object and the affector and gravity is the supplied value.
